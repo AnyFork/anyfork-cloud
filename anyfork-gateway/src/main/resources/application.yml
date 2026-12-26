@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: anyfork-gateway
+  profiles:
+    active: dev
+  config:
+    import:
+      - optional:nacos:${spring.application.name}-${spring.profiles.active}.yml
+  cloud:
+    nacos:
+      username: nacos
+      password: nacos
+      discovery:
+        # 开启网关服务注册到nacos
+        enabled: true
+        # nacos注册中心地址
+        server-addr: 192.168.1.7:8848
+        # 自定义分组
+        group: anyfork-group
+      config:
+        # 开启加载nacos配置中心配置文件
+        enabled: true
+        # 自定义分组
+        group: anyfork-group
+        # nacos配置中心地址
+        server-addr: 192.168.1.7:8848
+
+management:
+  endpoint:
+    gateway:
+      access: read-only
+  endpoints:
+    web:
+      exposure:
+        include: gateway

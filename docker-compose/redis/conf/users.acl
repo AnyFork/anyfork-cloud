@@ -1,0 +1,8 @@
+# 关闭默认用户（安全加固）
+user default off
+# 应用业务用户：允许 ping、读写指定 key 前缀
+user appuser on >App@Pass123 ~biz:* +@read +@write +ping
+# 健康检查专用最小权限用户（只允许 ping）
+user monitor on >Mon@Pass456 -@all +ping
+# 管理员（按需）
+user anyfork on >QAZqaz@@19910722 ~* +@all

@@ -1,0 +1,91 @@
+services:
+  anyfork-mysql:
+    build:
+      context: ./mysql
+      dockerfile: Dockerfile
+    image: anyfork-mysql:8.4
+    container_name: anyfork-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${MYSQL_NACOS_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      TZ: Asia/Shanghai
+    ports:
+      - "3306:3306"
+    volumes:
+      # 数据：命名卷
+      - mysql84_data:/var/lib/mysql
+      # 自定义配置目录
+      - /data/mysql84/conf/my.cnf:/etc/mysql/conf.d/my.cnf:ro
+      # 日志文件输出目录
+      - /data/mysql84/logs:/var/log/mysql
+    healthcheck:
+      test: [ "CMD-SHELL", "mysql -h 127.0.0.1 -u${MYSQL_USER} -p${MYSQL_ROOT_PASSWORD} -e 'SELECT 1;'" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+  anyfork-nacos:
+    build:
+      context: ./nacos
+      dockerfile: Dockerfile
+    image: anyfork-nacos:v3.3.0
+    container_name: anyfork-nacos
+    restart: unless-stopped
+    depends_on:
+      anyfork-mysql:
+        condition: service_healthy
+    environment:
+      # 单列模式运行，必填
+      MODE: standalone
+      # Nacos 用于生成JWT Token的密钥，必须是有效 Base64，解码后不少于 32 字节；必填，即使在application.properties配置了，还要在环境变量里面配置
+      NACOS_AUTH_TOKEN: ${NACOS_AUTH_TOKEN}
+      # Nacos Server端之间 Inner API的身份标识的Key，必填，即使在application.properties配置了，还要在环境变量里面配置
+      NACOS_AUTH_IDENTITY_KEY: ${NACOS_AUTH_IDENTITY_KEY}
+      # Nacos Server端之间 Inner API的身份标识的Value，必填。即使在application.properties配置了，还要在环境变量里面配置
+      NACOS_AUTH_IDENTITY_VALUE: ${NACOS_AUTH_IDENTITY_VALUE}
+    ports:
+      - "8080:8080"
+      - "8848:8848"
+      - "9848:9848"
+    volumes:
+      # 绑定data数据
+      - /data/nacos33/data:/home/nacos/data
+      # 绑定nacos运行日志logs
+      - /data/nacos33/logs:/home/nacos/logs
+      # 绑定nacos配置信息
+      - /data/nacos33/conf/application.properties:/home/nacos/conf/application.properties:ro
+    healthcheck:
+      test: [ "CMD-SHELL", "curl -fs http://127.0.0.1:8848/nacos/v3/admin/core/state/readiness" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+  anyfork-redis:
+    build:
+      context: ./redis
+      dockerfile: Dockerfile
+    image: anyfork-redis:v8.12.2
+    container_name: anyfork-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      # 命名卷挂载数据
+      - redis_data:/data
+      # 挂载redis.conf
+      - /data/redis/conf/redis.conf:/etc/redis/redis.conf:ro
+      # 挂载acl认证
+      - /data/redis/conf/users.acl:/etc/redis/users.acl:ro
+    command: redis-server /etc/redis/redis.conf
+    healthcheck:
+      # 使用 monitor 账号探测，只具备 ping 权限
+      test: [ "CMD", "redis-cli", "--user", "monitor", "--pass", "MonPass@2026", "ping" ]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+volumes:
+  mysql84_data:
+  redis_data:
