@@ -8,8 +8,10 @@ import lombok.Getter;
 @Getter
 public enum ResponseEnum {
     SUCCESS(200,"操作成功!"),
-    ACCESS_DENIED(403,"访问受限,拒绝访问"),
-    ERROR(500,"操作失败!");
+    ACCESS_DENIED(403,"访问受限,拒绝访问!"),
+    SERVICE_NOT_FOUND(404,"访问资源不存在!"),
+    ERROR(500,"操作失败!"),
+    SERVICE_UNAVAILABLE(503,"服务暂不可用");
     /**
      * 响应码
      */
