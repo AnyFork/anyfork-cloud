@@ -3,7 +3,8 @@ package com.anyfork.gateway.filter;
 import com.anyfork.common.core.utils.ip.IpUtils;
 import com.anyfork.gateway.constant.GatewayAttributes;
 import java.util.UUID;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.cloud.gateway.route.Route;
@@ -20,8 +21,9 @@ import reactor.core.publisher.Mono;
  * 网关访问日志过滤器：包裹整条过滤器链，记录请求元信息、状态码、耗时、拦截原因
  */
 @Component
-@Slf4j
 public class AccessLogGlobalFilter implements GlobalFilter, Ordered {
+
+    private static final Logger ACCESS_LOG = LoggerFactory.getLogger("GATEWAY_ACCESS");
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
@@ -52,8 +54,11 @@ public class AccessLogGlobalFilter implements GlobalFilter, Ordered {
                 Object blockReason = exchange.getAttribute(GatewayAttributes.BLOCK_REASON);
                 String reason = blockReason != null ? blockReason.toString() : "-";
                 // 结构化日志，便于 Filebeat/ES 解析；也可改为 JSON 输出
-                log.info("[gateway_access] traceId={}，ip={}，uid={}，method={}，path={}，route={}，status={}，costMs={}，reason={}，signal={}",
-                         finalTraceId, clientIp, uid != null ? uid : "-", method, path, routeId, statusCode, cost, reason, signal.name());
+//                ACCESS_LOG.info("[gateway_access] traceId={}，ip={}，uid={}，method={}，path={}，route={}，status={}，costMs={}，reason={}，signal={}",
+//                         finalTraceId, clientIp, uid != null ? uid : "-", method, path, routeId, statusCode, cost, reason, signal.name());
+                ACCESS_LOG.info("{\"traceId\":\"{}\",\"ip\":\"{}\",\"uid\":\"{}\",\"method\":\"{}\",\"path\":\"{}\",\"route\":\"{}\",\"status\":{},\"costMs\":{},\"reason\":\"{}\",\"signal\":\"{}\"}",
+                                finalTraceId, clientIp, uid != null ? uid : "-", method, path, routeId,
+                                statusCode, cost, reason, signal.name());
             });
     }
 

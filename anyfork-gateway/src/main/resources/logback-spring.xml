@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 运行时可自动感知配置文件变化并重载，不用重启。生产环境也可关掉避免不必要的文件扫描。 -->
+<configuration scan="true" scanPeriod="60 seconds">
+
+  <!-- 从 application.yml 读取通用属性：项目名称和文件存储位置 -->
+  <springProperty scope="context" name="APP_NAME" source="spring.application.name"
+    defaultValue="anyfork-gateway" />
+  <springProperty scope="context" name="LOG_PATH" source="logging.file.path"
+    defaultValue="/var/log/${APP_NAME}" />
+
+  <!-- ==================== 1. 开发环境彩色控制台（高颜值 + 详细格式） ==================== -->
+  <!-- 仅 dev 环境挂载；其他环境不输出控制台，避免 stdout 膨胀和颜色码污染。 -->
+  <appender name="CONSOLE_COLOR" class="ch.qos.logback.core.ConsoleAppender">
+    <encoder>
+      <!-- 详细格式：时间、高亮级别、青色线程、绿色 Logger、方法行号、消息 -->
+      <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %highlight(%-5level) %green(${PID:- }) %magenta(---) %cyan([%15.15thread]) %green(%-40.40logger{39}) : %msg%n</pattern>
+      <charset>UTF-8</charset>
+    </encoder>
+  </appender>
+
+  <!-- ==================== 2. 全量应用日志文件（INFO 及以上，包含所有 logger） ==================== -->
+  <!-- 用于兜底排查，包含控制台和所有业务/框架日志。 -->
+  <appender name="APP_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+    <file>${LOG_PATH}/gateway-all.log</file>
+    <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+      <fileNamePattern>${LOG_PATH}/gateway-all.%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
+      <!-- 单文件 100MB -->
+      <maxFileSize>100MB</maxFileSize>
+      <!-- 最多保留 15 天 -->
+      <maxHistory>15</maxHistory>
+      <!-- 日志总量上限 5GB -->
+      <totalSizeCap>5GB</totalSizeCap>
+    </rollingPolicy>
+    <encoder>
+      <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n</pattern>
+      <charset>UTF-8</charset>
+    </encoder>
+  </appender>
+
+  <!-- 全量日志异步包装：不阻塞 Netty 业务线程 -->
+  <appender name="ASYNC_APP_FILE" class="ch.qos.logback.classic.AsyncAppender">
+    <queueSize>8192</queueSize>
+    <discardingThreshold>0</discardingThreshold>
+    <neverBlock>true</neverBlock>
+    <appender-ref ref="APP_FILE" />
+  </appender>
+
+  <!-- ==================== 3. 访问日志专用文件（只收 GATEWAY_ACCESS 的 JSON 行） ==================== -->
+  <!-- AccessLogFilter 用独立 logger "GATEWAY_ACCESS" 输出完整 JSON，%msg%n 保证每行是一个合法 JSON。 -->
+  <appender name="ACCESS_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+    <file>${LOG_PATH}/gateway-access.log</file>
+    <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+      <fileNamePattern>${LOG_PATH}/gateway-access.%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
+      <maxFileSize>200MB</maxFileSize>
+      <maxHistory>7</maxHistory>
+      <totalSizeCap>10GB</totalSizeCap>
+    </rollingPolicy>
+    <encoder>
+      <!-- 只输出 message，不加时间戳等前缀，保证每行 JSON 可直接被 Filebeat ndjson 解析 -->
+      <pattern>%msg%n</pattern>
+      <charset>UTF-8</charset>
+    </encoder>
+  </appender>
+
+  <appender name="ASYNC_ACCESS_FILE" class="ch.qos.logback.classic.AsyncAppender">
+    <queueSize>16384</queueSize>
+    <discardingThreshold>0</discardingThreshold>
+    <neverBlock>true</neverBlock>
+    <appender-ref ref="ACCESS_FILE" />
+  </appender>
+  
+  <!-- ==================== 4. 拦截日志专用文件（只收黑/白名单拦截） ==================== -->
+  <appender name="BLOCK_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+    <file>${LOG_PATH}/gateway-block.log</file>
+    <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+      <fileNamePattern>${LOG_PATH}/gateway-block.%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
+      <maxFileSize>100MB</maxFileSize>
+      <maxHistory>30</maxHistory>
+      <totalSizeCap>5GB</totalSizeCap>
+    </rollingPolicy>
+
+    <!-- 第一个 LevelFilter：WARN 直接放行 -->
+    <filter class="ch.qos.logback.classic.filter.LevelFilter">
+      <level>WARN</level>
+      <onMatch>ACCEPT</onMatch>
+      <onMismatch>NEUTRAL</onMismatch>
+    </filter>
+    <!-- 第二个 LevelFilter：INFO 放行，其他（ERROR/DEBUG/TRACE）拒绝 -->
+    <filter class="ch.qos.logback.classic.filter.LevelFilter">
+      <level>INFO</level>
+      <onMatch>ACCEPT</onMatch>
+      <onMismatch>DENY</onMismatch>
+    </filter>
+    <encoder>
+      <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n</pattern>
+      <charset>UTF-8</charset>
+    </encoder>
+  </appender>
+
+  <appender name="ASYNC_BLOCK_FILE" class="ch.qos.logback.classic.AsyncAppender">
+    <queueSize>8192</queueSize>
+    <discardingThreshold>0</discardingThreshold>
+    <neverBlock>true</neverBlock>
+    <appender-ref ref="BLOCK_FILE" />
+  </appender>
+
+  <!-- ==================== 5. 错误日志专用文件（只收 ERROR 级别） ==================== -->
+  <!-- 根 logger 挂载后，任何 logger（包括第三方框架和全局异常处理器）的 ERROR 都会进此文件。 -->
+  <appender name="ERROR_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+    <file>${LOG_PATH}/gateway-error.log</file>
+    <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+      <fileNamePattern>${LOG_PATH}/gateway-error.%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
+      <maxFileSize>100MB</maxFileSize>
+      <maxHistory>30</maxHistory>
+      <totalSizeCap>3GB</totalSizeCap>
+    </rollingPolicy>
+    <!-- ThresholdFilter 只允许 ERROR 级别进入文件 -->
+    <filter class="ch.qos.logback.classic.filter.ThresholdFilter">
+      <level>ERROR</level>
+    </filter>
+    <encoder>
+      <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n</pattern>
+      <charset>UTF-8</charset>
+    </encoder>
+  </appender>
+
+  <appender name="ASYNC_ERROR_FILE" class="ch.qos.logback.classic.AsyncAppender">
+    <queueSize>4096</queueSize>
+    <discardingThreshold>0</discardingThreshold>
+    <neverBlock>true</neverBlock>
+    <appender-ref ref="ERROR_FILE" />
+  </appender>
+
+  <!-- ==================== 6. 第三方框架日志降噪 ==================== -->
+  <logger name="org.springframework" level="INFO" />
+  <logger name="com.alibaba.nacos" level="WARN" />
+  <logger name="reactor.netty" level="WARN" />
+  <logger name="io.netty" level="WARN" />
+
+  <!-- ==================== 7. 按 Profile 控制输出 ==================== -->
+  <!-- 开发环境：彩色控制台 + 全量 + 错误 + 访问 + 拦截 -->
+  <springProfile name="dev,local">
+    <root level="INFO">
+      <appender-ref ref="CONSOLE_COLOR" />
+      <appender-ref ref="ASYNC_APP_FILE" />
+      <appender-ref ref="ASYNC_ERROR_FILE" />
+    </root>
+    <!-- 访问日志：dev 下 DEBUG 级别方便看，同时输出到控制台和访问文件 -->
+    <logger name="GATEWAY_ACCESS" level="DEBUG" additivity="false">
+      <appender-ref ref="CONSOLE_COLOR" />
+      <appender-ref ref="ASYNC_ACCESS_FILE" />
+    </logger>
+    <!-- 拦截日志：dev 下也打控制台，方便调试；不向上传递，避免重复进全量（可选加 ASYNC_APP_FILE） -->
+    <logger name="com.anyfork.gateway.filter" level="INFO" additivity="false">
+      <appender-ref ref="CONSOLE_COLOR" />
+      <appender-ref ref="ASYNC_BLOCK_FILE" />
+      <appender-ref ref="ASYNC_ERROR_FILE" />
+    </logger>
+  </springProfile>
+
+  <!-- 测试环境：不挂控制台（符合“其他模式都不需要”），全量 + 错误 + 访问 + 拦截 -->
+  <springProfile name="test">
+    <root level="INFO">
+      <appender-ref ref="ASYNC_APP_FILE" />
+      <appender-ref ref="ASYNC_ERROR_FILE" />
+    </root>
+    <logger name="GATEWAY_ACCESS" level="INFO" additivity="false">
+      <appender-ref ref="ASYNC_ACCESS_FILE" />
+    </logger>
+    <logger name="com.anyfork.gateway.filter" level="INFO" additivity="false">
+      <appender-ref ref="ASYNC_BLOCK_FILE" />
+      <appender-ref ref="ASYNC_ERROR_FILE" />
+    </logger>
+  </springProfile>
+
+  <!-- 生产环境：不挂控制台，全量 + 错误 + 访问 + 拦截 -->
+  <springProfile name="prod">
+    <root level="INFO">
+      <appender-ref ref="ASYNC_APP_FILE" />
+      <appender-ref ref="ASYNC_ERROR_FILE" />
+    </root>
+    <logger name="GATEWAY_ACCESS" level="INFO" additivity="false">
+      <appender-ref ref="ASYNC_ACCESS_FILE" />
+    </logger>
+    <logger name="com.anyfork.gateway.filter" level="INFO" additivity="false">
+      <appender-ref ref="ASYNC_BLOCK_FILE" />
+      <appender-ref ref="ASYNC_ERROR_FILE" />
+    </logger>
+  </springProfile>
+
+  <!-- 兜底：未指定 profile 时走生产策略（无控制台） -->
+  <springProfile name="!dev &amp; !local &amp; !test &amp; !prod">
+    <root level="INFO">
+      <appender-ref ref="ASYNC_APP_FILE" />
+      <appender-ref ref="ASYNC_ERROR_FILE" />
+    </root>
+    <logger name="GATEWAY_ACCESS" level="INFO" additivity="false">
+      <appender-ref ref="ASYNC_ACCESS_FILE" />
+    </logger>
+    <logger name="com.anyfork.gateway.filter" level="INFO" additivity="false">
+      <appender-ref ref="ASYNC_BLOCK_FILE" />
+      <appender-ref ref="ASYNC_ERROR_FILE" />
+    </logger>
+  </springProfile>
+
+</configuration>
