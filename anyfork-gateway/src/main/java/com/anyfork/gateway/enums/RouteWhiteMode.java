@@ -1,16 +1,20 @@
 package com.anyfork.gateway.enums;
 
 /**
- * IP访问控制枚举
+ * 路由白名单支持模式
  */
-public enum IpControlMode {
+public enum RouteWhiteMode {
 
     /**
-     * 准入：命中放行，其余拒绝（白名单强管控）
+     * IP
      */
-    ACCESS,
+    IP,
     /**
-     * 豁免：命中直接放行，继续后面其他过滤器
+     * URL
      */
-    PASS
+    URL,
+    /**
+     * UID
+     */
+    UID
 }

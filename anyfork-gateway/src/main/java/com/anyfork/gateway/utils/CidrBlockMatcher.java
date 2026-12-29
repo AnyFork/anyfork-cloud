@@ -17,7 +17,7 @@ import java.util.List;
  * 4. 修复了 CIDR 解析丢失和异常驱动分流的性能陷阱
  */
 @Slf4j
-public class UltraFastZeroAllocMatcher {
+public class CidrBlockMatcher {
 
     /**
      * IPv4 平行数组，分别存放ipv4网络，子网掩码，ipv4数量
@@ -40,7 +40,7 @@ public class UltraFastZeroAllocMatcher {
      *
      * @param mixedList IP 或 CIDR 字符串列表
      */
-    public UltraFastZeroAllocMatcher(List<String> mixedList) {
+    public CidrBlockMatcher(List<String> mixedList) {
         // 初始容量预估，避免频繁扩容
         int initialCap = mixedList == null ? 0 : mixedList.size();
         long[] v4NetsTmp = new long[initialCap > 0 ? initialCap : 16];
@@ -106,7 +106,7 @@ public class UltraFastZeroAllocMatcher {
     /**
      * 核心匹配方法：零对象创建，无异常开销
      */
-    public boolean isBlocked(String ipStr) {
+    public boolean matches(String ipStr) {
         if (ipStr == null || ipStr.isEmpty()) {
             return false;
         }
@@ -125,6 +125,14 @@ public class UltraFastZeroAllocMatcher {
      */
     public String getInitInfo() {
         return String.format("IPv4=%d, IPv6=%d", this.ipv4Count, this.ipv6Count);
+    }
+
+    /**
+     * 判断是否为空
+     * @return
+     */
+    public boolean isEmpty() {
+        return this.ipv4Count == 0 && this.ipv6Count == 0;
     }
 
     /**
