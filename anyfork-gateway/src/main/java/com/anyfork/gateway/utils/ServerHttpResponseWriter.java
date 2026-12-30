@@ -2,7 +2,7 @@ package com.anyfork.gateway.utils;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONWriter;
-import com.anyfork.common.core.domain.JsonResult;
+import com.anyfork.common.core.record.JsonResult;
 import com.anyfork.gateway.constant.GatewayAttributes;
 import org.springframework.core.io.buffer.DataBuffer;
 import org.springframework.http.HttpStatus;
@@ -27,7 +27,7 @@ public class ServerHttpResponseWriter {
      */
     public static Mono<Void> webFluxRespWriter(ServerWebExchange exchange, MediaType contentType, HttpStatus status, JsonResult<?> jsonResult) {
         ServerHttpResponse response = exchange.getResponse();
-        exchange.getAttributes().put(GatewayAttributes.BLOCK_REASON, jsonResult.getMsg());
+        exchange.getAttributes().put(GatewayAttributes.BLOCK_REASON, jsonResult.msg());
         response.setStatusCode(status);
         response.getHeaders().setContentType(contentType);
         DataBuffer dataBuffer = response.bufferFactory().wrap(JSON.toJSONString(jsonResult, JSONWriter.Feature.WriteNulls).getBytes());

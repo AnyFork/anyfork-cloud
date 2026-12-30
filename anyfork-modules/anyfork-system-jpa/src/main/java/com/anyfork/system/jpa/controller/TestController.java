@@ -1,6 +1,6 @@
 package com.anyfork.system.jpa.controller;
 
-import com.anyfork.common.core.domain.JsonResult;
+import com.anyfork.common.core.record.JsonResult;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.GetMapping;

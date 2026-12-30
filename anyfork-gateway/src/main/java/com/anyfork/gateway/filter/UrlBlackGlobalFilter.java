@@ -1,6 +1,6 @@
 package com.anyfork.gateway.filter;
 
-import com.anyfork.common.core.domain.JsonResult;
+import com.anyfork.common.core.record.JsonResult;
 import com.anyfork.common.core.enums.ResponseEnum;
 import com.anyfork.gateway.config.properties.GlobalUrlBlackProperties;
 import com.anyfork.gateway.constant.GatewayAttributes;

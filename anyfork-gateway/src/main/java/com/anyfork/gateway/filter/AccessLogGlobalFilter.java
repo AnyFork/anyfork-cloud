@@ -2,6 +2,8 @@ package com.anyfork.gateway.filter;
 
 import com.anyfork.common.core.utils.ip.IpUtils;
 import com.anyfork.gateway.constant.GatewayAttributes;
+import com.anyfork.gateway.constant.ServerHttpHeader;
+import java.util.List;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -11,6 +13,7 @@ import org.springframework.cloud.gateway.route.Route;
 import org.springframework.cloud.gateway.support.ServerWebExchangeUtils;
 import org.springframework.core.Ordered;
 import org.springframework.http.HttpStatusCode;
+import org.springframework.http.server.ServerHttpResponse;
 import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
@@ -29,7 +32,7 @@ public class AccessLogGlobalFilter implements GlobalFilter, Ordered {
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         long start = System.currentTimeMillis();
         // traceId：优先透传上游，没有就生成
-        String traceId = exchange.getRequest().getHeaders().getFirst("X-Trace-Id");
+        String traceId = exchange.getRequest().getHeaders().getFirst(ServerHttpHeader.TRACE_ID);
         if (!StringUtils.hasText(traceId)) {
             traceId = UUID.randomUUID().toString().replace("-", "");
         }
@@ -42,7 +45,10 @@ public class AccessLogGlobalFilter implements GlobalFilter, Ordered {
         // 透传IP，避免重复获取
         exchange.getAttributes().put(GatewayAttributes.IP, clientIp);
         // 将 traceId 透传给下游，便于业务日志串联
-        ServerHttpRequest mutated = exchange.getRequest().mutate().header("X-Trace-Id", finalTraceId).build();
+        ServerHttpRequest mutated = exchange.getRequest().mutate().header(ServerHttpHeader.TRACE_ID, finalTraceId).build();
+        // 将traceId添加到响应头，并在响应头暴露字段，便于获取
+        exchange.getResponse().getHeaders().set(ServerHttpHeader.TRACE_ID, finalTraceId);
+        exchange.getResponse().getHeaders().set(ServerHttpHeader.ACEH, ServerHttpHeader.TRACE_ID);
         return chain.filter(exchange.mutate().request(mutated).build())
             .doFinally(signal -> {
                 long cost = System.currentTimeMillis() - start;

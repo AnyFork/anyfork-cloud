@@ -1,5 +1,5 @@
 package com.anyfork.gateway.handler;
-import com.anyfork.common.core.domain.JsonResult;
+import com.anyfork.common.core.record.JsonResult;
 import com.anyfork.common.core.enums.ResponseEnum;
 import com.anyfork.gateway.constant.GatewayAttributes;
 import com.anyfork.gateway.utils.ServerHttpResponseWriter;

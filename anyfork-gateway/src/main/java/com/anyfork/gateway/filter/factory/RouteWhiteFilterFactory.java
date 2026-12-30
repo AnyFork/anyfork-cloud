@@ -1,6 +1,6 @@
 package com.anyfork.gateway.filter.factory;
 
-import com.anyfork.common.core.domain.JsonResult;
+import com.anyfork.common.core.record.JsonResult;
 import com.anyfork.common.core.enums.ResponseEnum;
 import com.anyfork.common.core.utils.CidrBlockMatcher;
 import com.anyfork.common.core.utils.ip.IpUtils;
