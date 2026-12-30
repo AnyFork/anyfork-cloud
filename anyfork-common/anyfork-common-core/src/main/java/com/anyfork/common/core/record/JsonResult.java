@@ -1,44 +1,44 @@
-package com.anyfork.common.core.domain;
+package com.anyfork.common.core.record;
 
 import com.anyfork.common.core.enums.ResponseEnum;
-import lombok.*;
-
 import java.io.Serial;
 import java.io.Serializable;
 
-@Builder
-@AllArgsConstructor
-@NoArgsConstructor
-@Data
-public final class JsonResult<T> implements Serializable {
-
-    @Serial
-    private static final long serialVersionUID = 1L;
-
+/**
+ * 全局统一响应体封装类
+ * @param code 响应状态码
+ * @param msg 响应消息体
+ * @param data 响应数据
+ * @param timestamp 响应时间戳
+ * @param status 响应状态
+ * @param <T> 返回数据泛型
+ */
+public record JsonResult<T>(
     /**
-     * 响应码
+     *
+     * 响应状态码
      */
-    private int code;
-
+    int code,
     /**
-     * 响应消息
+     * 响应消息体
      */
-    private String msg;
-
+    String msg,
     /**
      * 响应数据
      */
-    private T data;
-
+    T data,
     /**
-     * 时间戳
+     * 响应时间戳
      */
-    private long timestamp;
-
+    long timestamp,
     /**
-     * 是否成功
+     * 响应状态
      */
-    private boolean success;
+    boolean status
+) implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
 
     public static <T> JsonResult<T> success() {
         return success(null);
@@ -72,7 +72,7 @@ public final class JsonResult<T> implements Serializable {
         return result(responseEnum.getCode(), responseEnum.getMsg(), data, success);
     }
 
-    private static <T> JsonResult<T> result(int code, String msg, T data, boolean success) {
-        return JsonResult.<T>builder().code(code).msg(msg).data(data).success(success).timestamp(System.currentTimeMillis()).build();
+    public static <T> JsonResult<T> result(int code, String msg, T data, boolean success) {
+        return new JsonResult<>(code, msg, data, System.currentTimeMillis(), success);
     }
 }
