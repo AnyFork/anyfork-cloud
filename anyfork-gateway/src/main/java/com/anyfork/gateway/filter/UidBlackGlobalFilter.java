@@ -18,11 +18,11 @@ import reactor.core.publisher.Mono;
 
 @Component
 @Slf4j
-public class UidBlackGlobbalFilter implements GlobalFilter, Ordered {
+public class UidBlackGlobalFilter implements GlobalFilter, Ordered {
 
     private final GlobalUidBlackProperties globalUidBlackProperties;
 
-    public UidBlackGlobbalFilter(GlobalUidBlackProperties globalUidBlackProperties) {
+    public UidBlackGlobalFilter(GlobalUidBlackProperties globalUidBlackProperties) {
         this.globalUidBlackProperties = globalUidBlackProperties;
     }
 
