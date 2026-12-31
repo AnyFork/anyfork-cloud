@@ -25,6 +25,17 @@ spring:
         # nacos配置中心地址
         server-addr: 192.168.1.7:8848
 
+# knife4j网关层配置
+knife4j:
+  gateway:
+    enabled: true
+    strategy: manual
+    routes:
+      - name: system-jpa
+        service-name: anyfork-system-jpa
+        url:  /system/jpa/v3/api-docs
+        context-path: /system/jpa
+
 management:
   endpoint:
     gateway:

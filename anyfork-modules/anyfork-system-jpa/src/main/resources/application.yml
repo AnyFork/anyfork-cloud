@@ -1,5 +1,7 @@
 server:
   port: 9001
+  servlet:
+    context-path: /system/jpa
 spring:
   application:
     name: anyfork-system-jpa
@@ -9,4 +11,28 @@ spring:
       password: nacos
       discovery:
         enabled: true
-        server-addr: 127.0.0.1:8848
+        group: anyfork-group
+        server-addr: 192.168.1.7:8848
+
+# springdoc-openapi项目配置，详情参考官方属性文档：https://springdoc.org/#properties 或者org.springdoc.core.properties.SpringDocConfigProperties
+springdoc:
+  swagger-ui:
+    enabled: false
+  api-docs:
+      enabled: true
+      path: /v3/api-docs
+  paths-to-match: /**
+  packages-to-scan: com.anyfork.system.jpa.controller
+  default-flat-param-object: true
+  open-api:
+    info:
+      title: System-Jpa Api文档
+      descripton: System-Jpa项目接口文档
+      version: 1.0.0
+
+# knife4j增强配置
+knife4j:
+  enabled: true
+  setting:
+    language: zh_cn
+    swagger-model-name: 实体类列表

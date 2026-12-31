@@ -33,6 +33,12 @@
 			<artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
 		</dependency>
 
+		<!--引入spring cloud 负载均衡器，lb://服务名情况下必须引入，否则无法识别lb-->
+		<dependency>
+			<groupId>org.springframework.cloud</groupId>
+			<artifactId>spring-cloud-starter-loadbalancer</artifactId>
+		</dependency>
+
 		<!-- 引入SpringBoot Actuator依赖-->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -50,6 +56,12 @@
 			<groupId>org.projectlombok</groupId>
 			<artifactId>lombok</artifactId>
 			<scope>provided</scope>
+		</dependency>
+
+		<!--knife4j网关层依赖-->
+		<dependency>
+			<groupId>com.github.xiaoymin</groupId>
+			<artifactId>knife4j-gateway-spring-boot-starter</artifactId>
 		</dependency>
 	</dependencies>
 

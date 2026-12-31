@@ -28,6 +28,7 @@
 		<spring-cloud-alibaba.version>2025.1.0.0</spring-cloud-alibaba.version>
 		<spring-boot.version>4.1.2</spring-boot.version>
 		<fastjson.version>2.0.67</fastjson.version>
+		<knife4j-gateway.version>5.0.0</knife4j-gateway.version>
 	</properties>
 
 	<dependencyManagement>
@@ -67,6 +68,18 @@
 				<groupId>com.anyfork</groupId>
 				<artifactId>anyfork-common-core</artifactId>
 				<version>${anyfork.version}</version>
+			</dependency>
+			<!--knife4j 网关层依赖-->
+			<dependency>
+				<groupId>com.github.xiaoymin</groupId>
+				<artifactId>knife4j-gateway-spring-boot-starter</artifactId>
+				<version>${knife4j-gateway.version}</version>
+			</dependency>
+			<!--knife4j servlet mvc依赖-->
+			<dependency>
+				<groupId>com.github.xiaoymin</groupId>
+				<artifactId>knife4j-openapi3-boot4-spring-boot-starter</artifactId>
+				<version>${knife4j-gateway.version}</version>
 			</dependency>
 		</dependencies>
 	</dependencyManagement>
