@@ -11,24 +11,24 @@
 
 ## **2. 网关过滤器设计**
 
-网关过滤器分为：全局访问日志过滤器（LogsFilter）、全局 IP 黑名单过滤器（IpBlackFilter）、全局 URL 黑名单过滤器（UrlBlackFilter）、全局 UID 黑名单过滤器（UidBlackFilter）、全局认证过滤器（AuthFilter，内置全局URL白名单豁免认证逻辑）和路由 IP/URL/UID 白名单（RouteWhiteFilterFactory）。每个过滤器根据功能可自由配置，通过 enabled 开关控制启停。
+网关过滤器分为：全局访问日志过滤器（AccessLogsFilter）、全局 IP 黑名单过滤器（IpBlackListFilter）、全局 URL 黑名单过滤器（UrlBlackListFilter）、全局 UID 黑名单过滤器（UidBlackListFilter）、全局认证过滤器（AuthenticationFilter，内置全局URL白名单豁免认证逻辑）和路由 IP/URL/UID 白名单（RouteWhiteFilterFactory）。每个过滤器根据功能可自由配置，通过 enabled 开关控制启停。
 
 2.1 **过滤器组合与执行顺序**
 
 | 顺序 | 过滤器 | 核心功能 | 时机 | 备注 |
 | --- | --- | --- | --- | --- |
-| -700 | LogsFilter | 记录访问日志 | 最外层 | 生成 / 透传 traceId，记录全量访问 |
-| -600 | IpBlackFilter | IP黑名单拦截 | 认证前 | CIDR / 裸 IP，零分配位运算匹配 |
-| -500 | UrlBlackFilter | URL黑名单拦截 | 认证前 | PathPattern 预解析匹配 |
-| -400 | AuthFilter | JWT统一认证 | 认证中 | 内嵌全局URL白名单豁免 + JWT 校验 |
-| -300 | UidBlackFilter | UID黑名单拦截 | 认证后 | UID黑名单采用Set存储，Set O (1) 查找 |
+| -700 | AccessLogsFilter | 记录访问日志 | 最外层 | 生成 / 透传 traceId，记录全量访问 |
+| -600 | IpBlackListFilter | IP黑名单拦截 | 认证前 | CIDR / 裸 IP，零分配位运算匹配 |
+| -500 | UrlBlackListFilter | URL黑名单拦截 | 认证前 | PathPattern 预解析匹配 |
+| -400 | AuthenticationFilter | JWT统一认证 | 认证中 | 内嵌全局URL白名单豁免 + JWT 校验 |
+| -300 | UidBlackListFilter | UID黑名单拦截 | 认证后 | UID黑名单采用Set存储，Set O (1) 查找 |
 | -200 | RouteWhiteFilterFactory | 路由白名单豁免 | 认证后 | 单工厂支持 IP/URL/UID，多配置取交集 |
 
 > 说明：
-> 1、过滤器按顺序从上往下执行，除了`LogsFilter`之外，其他过滤器均默认关闭。
-> 2、`LogsFilter`过滤器生成全局唯一链路追踪traceId, 同时透传到请求头和响应头，响应头同时暴露了`X-Trace-Id`字段
-> 3、`LogsFilter`过滤器通过`exchange.getAttributes().put(GatewayAttributes.IP, clientIp);`向后透传IP，避免重复获取。
-> 4、`AuthFilter`过滤器对URL白名单进行了豁免进入处理，JWT校验通过后，通过`exchange.getAttributes().put(GatewayAttributes.UID, uid);`向下透传UID，避免重复解析jwt.
+> 1、过滤器按顺序从上往下执行，除了`AccessLogsFilter`之外，其他过滤器均默认关闭。
+> 2、`AccessLogsFilter`过滤器生成全局唯一链路追踪traceId, 同时透传到请求头和响应头，响应头同时暴露了`X-Trace-Id`字段
+> 3、`AccessLogsFilter`过滤器通过`exchange.getAttributes().put(GatewayAttributes.IP, clientIp);`向后透传IP，避免重复获取。
+> 4、`AuthenticationFilter`过滤器对URL白名单进行了豁免进入处理，JWT校验通过后，通过`exchange.getAttributes().put(GatewayAttributes.UID, uid);`向下透传UID，避免重复解析jwt.
 
 2.2 **过滤器核心实现要点**
 
@@ -56,7 +56,7 @@
 | **日志文件** | **日志记录内容** | **写入方** | **保留** |
 | :--- | :--- | :--- | :--- |
 | `gateway-all.log` | 除访问 / 拦截外的所有应用与框架日志（INFO+） | root | 15 天 / 5GB |
-| `gateway-access.log` | 仅 `GATEWAY_ACCESS` 的 JSON 行 | LogsFilter | 7 天 / 10GB |
+| `gateway-access.log` | 仅 `GATEWAY_ACCESS` 的 JSON 行 | AccessLogsFilter | 7 天 / 10GB |
 | `gateway-block.log` | 仅 filter 包的 INFO/WARN 拦截日志 | 黑白名单过滤器 | 30 天 / 5GB |
 | `gateway-error.log` | 仅 ERROR 级别（含 filter 包 ERROR） | root + filter logger | 30 天 / 3GB |
 
