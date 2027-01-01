@@ -56,7 +56,7 @@ public class GatewayExceptionHandler implements ErrorWebExceptionHandler {
             message = "服务内部异常";
             log.error("网关未知异常 traceId={}，ip={}，path={}，type={}", traceId, ip, path, ex.getClass().getSimpleName(), ex);
         }
-        // 把异常原因写到 attribute，供 AccessLogFilter 的 doFinally 记录
+        // 把异常原因写到 attribute，供 LogsFilter 的 doFinally 记录
         exchange.getAttributes().put(GatewayAttributes.BLOCK_REASON, message);
         return ServerHttpResponseWriter.webFluxRespWriter(exchange, MediaType.APPLICATION_JSON, HttpStatus.valueOf(status.value()), JsonResult.result(status.value(), message, null, false));
     }

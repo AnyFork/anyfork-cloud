@@ -13,7 +13,7 @@ import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
 /**
- * 网关层拦截/v3/api-doc请求，修改响应结果中servers字段值为网关域名
+ * 网关层拦截/v3/api-doc请求，修改响应结果中servers字段值为网关域名，避免暴露子业务ip信息
  */
 @Component
 public class OpenApiModifyFilter implements  GlobalFilter,Ordered {
@@ -27,7 +27,7 @@ public class OpenApiModifyFilter implements  GlobalFilter,Ordered {
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         String path=exchange.getRequest().getURI().getPath();
-        if(!path.contains("/v3/api-doc")){
+        if(!path.endsWith("/v3/api-doc")){
             return chain.filter(exchange);
         }
         ModifyResponseBodyGatewayFilterFactory.Config config = new ModifyResponseBodyGatewayFilterFactory.Config();
@@ -43,6 +43,6 @@ public class OpenApiModifyFilter implements  GlobalFilter,Ordered {
 
     @Override
     public int getOrder() {
-        return -800;
+        return -450;
     }
 }
