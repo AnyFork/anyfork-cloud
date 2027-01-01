@@ -21,11 +21,11 @@ import reactor.core.publisher.Mono;
  */
 @Component
 @Slf4j
-public class UrlBlackGlobalFilter implements GlobalFilter, Ordered {
+public class UrlBlackListFilter implements GlobalFilter, Ordered {
 
     private final GlobalUrlBlackProperties globalUrlBlackProperties;
 
-    public UrlBlackGlobalFilter(GlobalUrlBlackProperties globalUrlBlackProperties) {
+    public UrlBlackListFilter(GlobalUrlBlackProperties globalUrlBlackProperties) {
         this.globalUrlBlackProperties = globalUrlBlackProperties;
     }
 

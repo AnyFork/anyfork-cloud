@@ -24,7 +24,7 @@ import reactor.core.publisher.Mono;
  * 网关访问日志过滤器：包裹整条过滤器链，记录请求元信息、状态码、耗时、拦截原因
  */
 @Component
-public class AccessLogGlobalFilter implements GlobalFilter, Ordered {
+public class AccessLogsFilter implements GlobalFilter, Ordered {
 
     private static final Logger ACCESS_LOG = LoggerFactory.getLogger("GATEWAY_ACCESS");
 

@@ -20,7 +20,7 @@ import org.springframework.http.MediaType;
 @Component
 @Slf4j
 @RequiredArgsConstructor
-public class IpBlackGlobalFilter implements GlobalFilter, Ordered {
+public class IpBlackListFilter implements GlobalFilter, Ordered {
 
     private final GlobalIpBlackProperties globalBlackIpProperties;
 

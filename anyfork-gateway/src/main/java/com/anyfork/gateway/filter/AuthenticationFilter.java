@@ -12,11 +12,11 @@ import reactor.core.publisher.Mono;
 
 @Component
 @Slf4j
-public class AuthGlobalFilter implements GlobalFilter, Ordered {
+public class AuthenticationFilter implements GlobalFilter, Ordered {
 
     private final GlobalUrlWhiteProperties globalUrlWhiteProperties;
 
-    public AuthGlobalFilter(GlobalUrlWhiteProperties globalUrlWhiteProperties) {
+    public AuthenticationFilter(GlobalUrlWhiteProperties globalUrlWhiteProperties) {
         this.globalUrlWhiteProperties = globalUrlWhiteProperties;
     }
 
