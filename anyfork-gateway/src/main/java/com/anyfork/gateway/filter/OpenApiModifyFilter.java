@@ -1,6 +1,7 @@
 package com.anyfork.gateway.filter;
 
 import com.alibaba.fastjson2.JSON;
+import com.anyfork.gateway.constant.FilterOrder;
 import com.anyfork.gateway.utils.UrlPathResolver;
 import java.util.List;
 import java.util.Map;
@@ -43,6 +44,6 @@ public class OpenApiModifyFilter implements  GlobalFilter,Ordered {
 
     @Override
     public int getOrder() {
-        return -450;
+        return FilterOrder.OPEN_API_MODIFY_ORDER;
     }
 }

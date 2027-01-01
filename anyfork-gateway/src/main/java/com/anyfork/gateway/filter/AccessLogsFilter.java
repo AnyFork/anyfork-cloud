@@ -1,6 +1,7 @@
 package com.anyfork.gateway.filter;
 
 import com.anyfork.common.core.utils.ip.IpUtils;
+import com.anyfork.gateway.constant.FilterOrder;
 import com.anyfork.gateway.constant.GatewayAttributes;
 import com.anyfork.gateway.constant.ServerHttpHeader;
 import java.util.List;
@@ -70,6 +71,6 @@ public class AccessLogsFilter implements GlobalFilter, Ordered {
 
     @Override
     public int getOrder() {
-        return -700;
+        return FilterOrder.ACCESS_LOGS_ORDER;
     }
 }

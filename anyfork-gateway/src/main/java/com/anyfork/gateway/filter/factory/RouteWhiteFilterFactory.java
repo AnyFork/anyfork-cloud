@@ -4,6 +4,7 @@ import com.anyfork.common.core.record.JsonResult;
 import com.anyfork.common.core.enums.ResponseEnum;
 import com.anyfork.common.core.utils.CidrBlockMatcher;
 import com.anyfork.common.core.utils.ip.IpUtils;
+import com.anyfork.gateway.constant.FilterOrder;
 import com.anyfork.gateway.constant.GatewayAttributes;
 import com.anyfork.gateway.enums.RouteWhiteMode;
 import com.anyfork.gateway.utils.ServerHttpResponseWriter;
@@ -104,7 +105,7 @@ public class RouteWhiteFilterFactory extends AbstractGatewayFilterFactory<RouteW
                 return ServerHttpResponseWriter.webFluxRespWriter(exchange, MediaType.APPLICATION_JSON, HttpStatus.OK, err);
             }
             return chain.filter(exchange);
-        }, -200);
+        }, FilterOrder.ROUTE_WHITE_ORDER);
     }
 
     @Getter

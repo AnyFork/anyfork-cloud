@@ -1,6 +1,7 @@
 package com.anyfork.gateway.filter;
 
 import com.anyfork.gateway.config.properties.GlobalUrlWhiteProperties;
+import com.anyfork.gateway.constant.FilterOrder;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
@@ -35,7 +36,7 @@ public class AuthenticationFilter implements GlobalFilter, Ordered {
 
     @Override
     public int getOrder() {
-        return -400;
+        return FilterOrder.AUTH_ORDER;
     }
 
 }
